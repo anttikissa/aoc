@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+
+function read(file) {
+	let content = require('fs').readFileSync(file, 'utf8')
+	return content.split('\n').filter(Boolean)
+}
+
+function log(...args) {
+	console.log(...args)
+}
+
+let day = process.argv[1].substr(-2)
+if (isNaN(day)) {
+	day = process.argv[1].substr(-1)
+}
+
+// let lines = read(`${day}-test`)
+let lines = read(`${day}-input`)
+
+let data = lines.map((line) => line.split(''))
+
+// log(data)
+
+let state = data
+
+function get(x, y, state) {
+	let row = state[y]
+	if (!row) {
+		return '.'
+	}
+	return row[x] || '.'
+}
+
+function adjacents(x, y, state) {
+	let result = []
+	for (let i = -1; i <= 1; i++) {
+		for (let j = -1; j <= 1; j++) {
+			if (i || j) {
+				result.push(get(x + i, y + j, state))
+			}
+		}
+	}
+	return result
+}
+
+function maxX(state) {
+	return state[0].length - 1
+}
+
+function maxY(state) {
+	return state.length - 1
+}
+
+function seen(x, y, state) {
+	let result = []
+	for (let i = -1; i <= 1; i++) {
+		for (let j = -1; j <= 1; j++) {
+			if (i || j) {
+				let xx = x
+				let yy = y
+				while (true) {
+					// log('check', { i, j, x, y, xx, yy })
+					xx += i
+					yy += j
+					if (get(xx, yy, state) !== '.') {
+						result.push(get(xx, yy, state))
+						// log('found', get(xx, yy, state))
+						break
+					}
+					if (xx < 0 || yy < 0 || xx > maxX(state) || yy > maxY(state)) {
+						// log('outside')
+						break
+					}
+				}
+				// result.push(get(x + i, y + j, state))
+			}
+		}
+	}
+
+	return result
+}
+
+// log(print(state))
+// log(seen(5, 1, state))
+
+function occupieds(states) {
+	return states.filter((state) => state === '#').length
+}
+
+// # occupied
+// L unoccupied
+// . floor
+function decide(state, adjacentStates) {
+	if (state === 'L') {
+		if (occupieds(adjacentStates) === 0) {
+			return '#'
+		} else {
+			return 'L'
+		}
+	} else if (state === '#') {
+		if (occupieds(adjacentStates) >= 5) {
+			return 'L'
+		} else {
+			return '#'
+		}
+	}
+	return state
+}
+
+function print(state) {
+	return state.map((row) => row.join('')).join('\n')
+}
+
+while (true) {
+	log(print(state))
+
+	let changed = 0
+	let newState = []
+	for (let y = 0; y < state.length; y++) {
+		let width = state[y].length
+		let newRow = []
+		for (let x = 0; x < width; x++) {
+			let current = get(x, y, state)
+			let next = decide(current, seen(x, y, state))
+			if (next !== current) {
+				changed = 1
+			}
+
+			newRow[x] = next
+		}
+		newState.push(newRow)
+	}
+
+	if (changed === 0) {
+		log(print(state).replace(/[^#]/g, '').length)
+		break
+	}
+
+	state = newState
+}

@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+
+function read(file) {
+    let content = require('fs').readFileSync(file, 'utf8')
+    return content.split('\n').filter(Boolean)
+}
+
+function log(...args) {
+    console.log(...args)
+}
+
+let lines = read('2-input')
+    .map(line => line.split(': '))
+
+function count(letter, string) {
+    if (string.length === 0) {
+        return 0
+    }
+    let [first, ...rest] = string
+    return (first === letter) + count(letter, rest)
+}
+
+let n = 0
+for (let i = 0; i < lines.length; i++) {
+    let [rule, password] = lines[i]
+    let [minMax, letter] = rule.split(' ')
+    let [min, max] = minMax.split('-').map(Number)
+    log({ min, max, letter, password })
+    let c = count(letter, password)
+    if (min <= c && c <= max) {
+        n++
+    }
+}
+
+log(n)
+
+n = 0
+for (let i = 0; i < lines.length; i++) {
+    let [rule, password] = lines[i]
+    let [firstSecond, letter] = rule.split(' ')
+    let [first, second] = firstSecond.split('-').map(Number)
+    log({ min: first, max: second, letter, password })
+    if ((password[first - 1] === letter) + (password[second - 1] === letter) === 1) {
+        n++
+    }
+}
+
+log(n)
